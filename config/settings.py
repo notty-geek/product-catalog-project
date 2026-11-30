@@ -1,12 +1,19 @@
+import os
 from pathlib import Path
+
+from .environment import load_environment
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-6vwd0sxl2agtn-_6b911jgw=*n8cf_mu#ay#p4tmc!33h5)*hd"
+DJANGO_ENV, SECRET_KEY = load_environment(BASE_DIR)
 
-DEBUG = True
+DEBUG = DJANGO_ENV == "development"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -105,5 +112,3 @@ LOGGING = {
         },
     },
 }
-
-

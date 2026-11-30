@@ -23,14 +23,40 @@ make runserver
 
 Use a supported Python executable in `poetry env use` (for example `python3.14`). `poetry.toml` requests an in-project `.venv`; an already activated environment may be reused. Deactivate unrelated environments before setup. No manual activation is needed: Make targets use `poetry run`.
 
-The current Django settings use a development signing key and DEBUG=True. Configure secure production settings before deployment.
+### Local secrets
+
+`make setup` creates an ignored `.env.local` with a cryptographically generated development key and localhost hosts. `make init-env` runs that step independently. Existing files are never overwritten, including empty files; repair an existing incomplete file manually. Files created on macOS/Linux have owner-only permissions (`0600`). The key is never printed by the initializer.
+
+In development (the default `DJANGO_ENV`), Django reads this file using `python-dotenv`. Existing environment variables take precedence, so an exported or IDE-provided `DJANGO_SECRET_KEY` overrides the file. To use the file after previously exporting a key:
+
+```sh
+unset DJANGO_SECRET_KEY
+make runserver
+```
+
+No export is needed in new terminals once `.env.local` exists. `.env.example` documents available fields without a real key. Only `.env.local` is loaded, not arbitrary `.env` files. A missing or blank key still prevents startup; there is no hardcoded fallback. Never commit the key or reuse the previously committed development key.
+
+### Production secrets
+
+Prefer a hosting platform's secret settings or a secret manager (for example AWS Secrets Manager, Azure Key Vault, or Google Secret Manager) to supply process environment variables:
+
+- `DJANGO_ENV=production`: ignores `.env.local` and sets `DEBUG=False`.
+- `DJANGO_SECRET_KEY`: a stable, strong, production-specific secret, shared by application replicas.
+- `DJANGO_ALLOWED_HOSTS`: comma-separated actual hostnames, such as `catalog.example.com`.
+
+Set `DJANGO_ENV` in the deployment environment, not in `.env.local`. Only `development` and `production` are accepted. Keep `.env.local` out of deployment artifacts as well as Git. Use `poetry install --only main` for production dependencies, not the development `make setup` target.
+
+Shell `export` is valid for supplying variables but is session-scoped and is not a secret-storage strategy. A restricted environment file outside the repository can work on a self-managed server when loaded by its service manager; it is still plaintext and needs access control and protected backups. Never generate a new production key on each startup: persist it securely and plan rotations separately.
+
+This is not a complete production deployment configuration. Before deploying, configure HTTPS, secure cookies, the application server, static files, and database operations, and run `poetry run python manage.py check --deploy` using production settings. The custom 400/404/500 pages are used with `DEBUG=False`.
 
 ## Dependency management
 
 `pyproject.toml` defines dependencies and `poetry.lock` pins the resolved versions. Commit both when changing dependencies. This is a Django application, so Poetry runs in dependency-only mode rather than installing the repository as a package. The old requirements files are replaced by these Poetry files.
 
-- `make setup`: install locked application dependencies.
-- `make setup-e2e`: install the optional `e2e` dependency group and headless Chromium.
+- `make setup`: install locked application dependencies and initialize `.env.local` if absent.
+- `make init-env`: generate local settings only if the file does not exist.
+- `make setup-e2e`: install the optional `e2e` dependency group and headless Chromium, and initialize local settings if absent.
 - `make lock`: refresh the lockfile after editing dependency declarations.
 - `make check`: validate the lockfile, Django configuration, and migration drift.
 - `make verify`: run checks and Django integration tests; browser tests remain separate.
@@ -59,7 +85,7 @@ make dump-fixture > sample_catalog.export.json
 
 Use `poetry add <package>` for an application dependency and `poetry add --group e2e <package>` for a browser-test dependency. Run management commands not covered by Make with `poetry run python manage.py <command>`.
 
-Sign in with the superuser account you just created at [Django admin](http://127.0.0.1:8000/admin/). Migrations create `db.sqlite3` in the project root. Git ignores this local database. The local database also stores the admin account.
+Sign in with the superuser account you just created at [Django admin](http://127.0.0.1:8000/admin/). Migrations create `db.sqlite3` in the project root. Git ignores this local database and its journal/WAL sidecar files. The local database also stores the admin account.
 
 On a fresh database, `loaddata sample_catalog` loads 5 categories, 10 tags, and 20 products from the [sample fixture](catalog/fixtures/sample_catalog.json). The fictional electrical-contractor inventory is inspired by the procurement, inventory, tools, and prefabrication workflows described on [Remarcable's website](https://www.remarcable.com/). It is not an official Remarcable catalog or a source of verified product specifications.
 
@@ -95,3 +121,5 @@ make e2e
 ```
 
 `make setup-e2e` is needed initially and after browser dependency upgrades. Subsequent browser runs only need `make e2e`. The Django integration tests and Behave browser scenarios load the sample fixture into disposable test databases; the local development database is unchanged. `make test` does not run browser tests.
+
+Environment tests cover secret generation, file preservation, variable precedence, and production isolation from local files. Development tests read `.env.local` automatically; CI can instead inject `DJANGO_SECRET_KEY` through its secret settings.

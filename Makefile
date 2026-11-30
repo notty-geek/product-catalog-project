@@ -4,12 +4,13 @@ MANAGE := $(POETRY) run python manage.py
 FIXTURE := catalog/fixtures/sample_catalog.json
 
 .DEFAULT_GOAL := help
-.PHONY: help setup setup-e2e lock shell makemigrations migrate showmigrations createsuperuser run runserver test check verify load-fixture load-sample dump-fixture dump-sample e2e
+.PHONY: help setup setup-e2e init-env lock shell makemigrations migrate showmigrations createsuperuser run runserver test check verify load-fixture load-sample dump-fixture dump-sample e2e
 
 help:
 	@printf '%s\n' \
-		'make setup          Install locked application dependencies' \
+		'make setup          Install dependencies and initialize .env.local' \
 		'make setup-e2e      Install E2E dependencies and headless Chromium' \
+		'make init-env       Create .env.local only if absent' \
 		'make lock           Resolve dependencies and update poetry.lock' \
 		'make shell          Open the Django shell' \
 		'make makemigrations Generate catalog migrations' \
@@ -29,10 +30,15 @@ help:
 
 setup:
 	$(POETRY) install
+	$(MAKE) init-env
 
 setup-e2e:
 	$(POETRY) install --with e2e
+	$(MAKE) init-env
 	$(POETRY) run python -m playwright install --only-shell chromium
+
+init-env:
+	$(POETRY) run python scripts/init_env.py
 
 lock:
 	$(POETRY) lock
