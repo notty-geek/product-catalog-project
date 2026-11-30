@@ -3,77 +3,77 @@
   "model": "catalog.category",
   "pk": 1,
   "fields": {
-    "name": "Kitchen"
+    "name": "Wire and Cable"
   }
 },
 {
   "model": "catalog.category",
   "pk": 2,
   "fields": {
-    "name": "Home Office"
+    "name": "Conduit and Fittings"
   }
 },
 {
   "model": "catalog.category",
   "pk": 3,
   "fields": {
-    "name": "Outdoors"
+    "name": "Boxes and Enclosures"
   }
 },
 {
   "model": "catalog.category",
   "pk": 4,
   "fields": {
-    "name": "Travel"
+    "name": "Wiring Devices"
   }
 },
 {
   "model": "catalog.category",
   "pk": 5,
   "fields": {
-    "name": "Gardening"
+    "name": "Tools and Equipment"
   }
 },
 {
   "model": "catalog.tag",
   "pk": 1,
   "fields": {
-    "name": "Compact"
+    "name": "Warehouse Stock"
   }
 },
 {
   "model": "catalog.tag",
   "pk": 2,
   "fields": {
-    "name": "Lightweight"
+    "name": "Jobsite Stock"
   }
 },
 {
   "model": "catalog.tag",
   "pk": 3,
   "fields": {
-    "name": "Reusable"
+    "name": "Bulk Pack"
   }
 },
 {
   "model": "catalog.tag",
   "pk": 4,
   "fields": {
-    "name": "Water-resistant"
+    "name": "Outdoor Use"
   }
 },
 {
   "model": "catalog.tag",
   "pk": 5,
   "fields": {
-    "name": "Insulated"
+    "name": "Prefab Ready"
   }
 },
 {
   "model": "catalog.tag",
   "pk": 6,
   "fields": {
-    "name": "Foldable"
+    "name": "Reusable Tool"
   }
 },
 {
@@ -87,29 +87,29 @@
   "model": "catalog.tag",
   "pk": 8,
   "fields": {
-    "name": "Recycled materials"
+    "name": "Replacement Part"
   }
 },
 {
   "model": "catalog.tag",
   "pk": 9,
   "fields": {
-    "name": "Stainless steel"
+    "name": "Electrical"
   }
 },
 {
   "model": "catalog.tag",
   "pk": 10,
   "fields": {
-    "name": "Gift idea"
+    "name": "Special Order"
   }
 },
 {
   "model": "catalog.product",
   "pk": 1,
   "fields": {
-    "name": "Pour-over Coffee Cone",
-    "description": "A stainless steel mesh cone brews coffee directly into a mug without paper filters.",
+    "name": "12 AWG THHN Copper Wire - Black",
+    "description": "A 500-foot spool of solid copper conductor with black insulation for branch-circuit wiring in conduit.",
     "category": 1,
     "tags": [
       1,
@@ -122,8 +122,8 @@
   "model": "catalog.product",
   "pk": 2,
   "fields": {
-    "name": "Stoneware Mixing Bowl",
-    "description": "A wide, glazed bowl with a pouring lip for whisking batter and beating eggs.",
+    "name": "Cat6 Data Cable - Blue",
+    "description": "A 1000-foot pull box of blue unshielded twisted-pair cable for commercial data drops.",
     "category": 1,
     "tags": []
   }
@@ -132,8 +132,8 @@
   "model": "catalog.product",
   "pk": 3,
   "fields": {
-    "name": "Silicone Lunch Pouch",
-    "description": "A reusable food pouch with a flat base and a pinch seal for snacks or sandwiches.",
+    "name": "14/2 MC Cable with Ground",
+    "description": "A 250-foot coil of metal-clad cable with two insulated conductors and a grounding conductor for lighting circuits.",
     "category": 1,
     "tags": [
       2,
@@ -145,8 +145,8 @@
   "model": "catalog.product",
   "pk": 4,
   "fields": {
-    "name": "Nesting Measuring Cups",
-    "description": "Four stainless steel measuring cups nest together on a ring to fit a shallow drawer.",
+    "name": "4/0 Copper Feeder Cable",
+    "description": "Large-gauge stranded conductor ordered by the foot for feeder runs between distribution equipment.",
     "category": 1,
     "tags": [
       1,
@@ -159,8 +159,8 @@
   "model": "catalog.product",
   "pk": 5,
   "fields": {
-    "name": "Folding Laptop Stand",
-    "description": "An aluminum stand folds flat and adjusts to six heights for typing at a desk.",
+    "name": "Adjustable Conduit Support Stand",
+    "description": "A reusable height-adjustable stand supports conduit during cutting and assembly in the prefab shop.",
     "category": 2,
     "tags": [
       6,
@@ -172,8 +172,8 @@
   "model": "catalog.product",
   "pk": 6,
   "fields": {
-    "name": "Recycled Felt Desk Mat",
-    "description": "A soft desk mat cut from recycled felt protects the surface beneath a keyboard.",
+    "name": "Conduit Bender Replacement Shoe",
+    "description": "A replacement bending shoe for a compatible three-quarter-inch conduit bender; verify tool fit before ordering.",
     "category": 2,
     "tags": [
       8
@@ -184,8 +184,8 @@
   "model": "catalog.product",
   "pk": 7,
   "fields": {
-    "name": "Clip-on Reading Lamp",
-    "description": "An adjustable gooseneck lamp clips to a shelf and directs light onto a notebook.",
+    "name": "Adjustable Conduit Hanger",
+    "description": "A threaded-rod hanger with adjustable support for securing a conduit run below the ceiling.",
     "category": 2,
     "tags": [
       1,
@@ -197,8 +197,8 @@
   "model": "catalog.product",
   "pk": 8,
   "fields": {
-    "name": "Cable Wrap Set",
-    "description": "Reusable silicone wraps keep charging cables coiled in a drawer or travel bag.",
+    "name": "3/4-inch EMT Set-Screw Coupling",
+    "description": "A box of 50 steel couplings joins electrical metallic tubing sections in indoor raceway runs.",
     "category": 2,
     "tags": [
       1,
@@ -211,8 +211,8 @@
   "model": "catalog.product",
   "pk": 9,
   "fields": {
-    "name": "Trail Coffee Flask",
-    "description": "An insulated stainless steel flask keeps coffee warm on a morning hike.",
+    "name": "4-inch Square Junction Box",
+    "description": "A bulk carton of steel junction boxes with conduit knockouts for branch-circuit splices and prefab assemblies.",
     "category": 3,
     "tags": [
       3,
@@ -225,8 +225,8 @@
   "model": "catalog.product",
   "pk": 10,
   "fields": {
-    "name": "Folding Camp Stool",
-    "description": "A three-legged fabric stool folds into a narrow shoulder bag for the campsite.",
+    "name": "Box Layout Template",
+    "description": "A reusable layout template marks device-box openings on drywall for consistent installation.",
     "category": 3,
     "tags": [
       2,
@@ -238,8 +238,8 @@
   "model": "catalog.product",
   "pk": 11,
   "fields": {
-    "name": "Pocket Trail Map Case",
-    "description": "A water-resistant clear sleeve keeps a folded trail map readable in light rain.",
+    "name": "Weatherproof Single-Gang Box",
+    "description": "A cast-metal outdoor device enclosure with threaded conduit entries for exposed locations.",
     "category": 3,
     "tags": [
       1,
@@ -251,8 +251,8 @@
   "model": "catalog.product",
   "pk": 12,
   "fields": {
-    "name": "Picnic Blanket",
-    "description": "A picnic blanket with a water-resistant underside folds up and closes with a carrying strap.",
+    "name": "Portable Site Storage Enclosure",
+    "description": "A reusable lockable outdoor storage enclosure keeps staged installation materials organized at the jobsite.",
     "category": 3,
     "tags": [
       4,
@@ -264,8 +264,8 @@
   "model": "catalog.product",
   "pk": 13,
   "fields": {
-    "name": "Commuter Coffee Mug",
-    "description": "An insulated stainless steel coffee mug has a narrow base for a train or car cup holder.",
+    "name": "Prewired Duplex Receptacle Assembly",
+    "description": "A special-order electrical receptacle assembly with factory-attached leads for repetitive prefab device installation.",
     "category": 4,
     "tags": [
       5,
@@ -278,8 +278,8 @@
   "model": "catalog.product",
   "pk": 14,
   "fields": {
-    "name": "Packing Cube Set",
-    "description": "Three lightweight zippered cubes made from recycled fabric separate clothing in a suitcase.",
+    "name": "Duplex Receptacle Wall Plate",
+    "description": "A white single-gang replacement cover plate for a standard duplex receptacle.",
     "category": 4,
     "tags": [
       2,
@@ -291,8 +291,8 @@
   "model": "catalog.product",
   "pk": 15,
   "fields": {
-    "name": "Foldaway Shopping Tote",
-    "description": "A reusable shopping tote folds into its own pocket for a day out.",
+    "name": "Device Alignment Spacer Kit",
+    "description": "A bulk kit of reusable spacers for aligning switches and receptacles during installation.",
     "category": 4,
     "tags": [
       1,
@@ -305,8 +305,8 @@
   "model": "catalog.product",
   "pk": 16,
   "fields": {
-    "name": "Luggage Strap",
-    "description": "An adjustable woven strap wraps around a suitcase and fastens with a side-release buckle.",
+    "name": "Adjustable Occupancy Sensor Switch",
+    "description": "A wall-mounted lighting sensor with adjustable timeout and sensitivity for commercial rooms.",
     "category": 4,
     "tags": [
       2,
@@ -318,8 +318,8 @@
   "model": "catalog.product",
   "pk": 17,
   "fields": {
-    "name": "Hand Trowel",
-    "description": "A stainless steel blade with depth markings helps set bulbs at an even depth.",
+    "name": "Digital Clamp Meter",
+    "description": "A handheld electrical meter for current and voltage measurements; verify measurement category and limits before use.",
     "category": 5,
     "tags": [
       9
@@ -330,8 +330,8 @@
   "model": "catalog.product",
   "pk": 18,
   "fields": {
-    "name": "Seedling Pots",
-    "description": "Reusable pots made from recycled plastic fit a windowsill tray for starting herbs.",
+    "name": "Band Saw Replacement Blades",
+    "description": "A bulk pack of replacement metal-cutting blades for a compatible portable band saw.",
     "category": 5,
     "tags": [
       3,
@@ -343,8 +343,8 @@
   "model": "catalog.product",
   "pk": 19,
   "fields": {
-    "name": "Garden Kneeling Pad",
-    "description": "A lightweight foam pad with a water-resistant cover cushions knees beside raised beds.",
+    "name": "Weather-Resistant Tool Bag",
+    "description": "A reinforced tool bag with a weather-resistant base for carrying installation tools between outdoor work areas.",
     "category": 5,
     "tags": [
       2,
@@ -356,8 +356,8 @@
   "model": "catalog.product",
   "pk": 20,
   "fields": {
-    "name": "Pruning Snips",
-    "description": "Compact spring-loaded snips trim herb stems and spent flowers with stainless steel blades.",
+    "name": "Hydraulic Cable Crimper",
+    "description": "A special-order hydraulic tool for crimping electrical cable lugs using compatible dies.",
     "category": 5,
     "tags": [
       1,
