@@ -85,7 +85,13 @@ make dump-fixture > sample_catalog.export.json
 
 Use `poetry add <package>` for an application dependency and `poetry add --group e2e <package>` for a browser-test dependency. Run management commands not covered by Make with `poetry run python manage.py <command>`.
 
+## Data population
+
 Sign in with the superuser account you just created at [Django admin](http://127.0.0.1:8000/admin/). Migrations create `db.sqlite3` in the project root. Git ignores this local database and its journal/WAL sidecar files. The local database also stores the admin account.
+
+All three catalog models support manual creation and editing through Django admin. To populate a fresh database through admin, skip `make load-fixture` during setup, add at least 5 categories and 10 tags, then add at least 20 products with their categories and tags. Product entries include a name, description, category selector, and tag selection widget.
+
+The setup instructions use a fixture to make the sample dataset reproducible. Loading that fixture is separate from manual admin entry; its inclusion does not establish that the sample records were originally entered through admin. Admin-created records can be exported with `make dump-fixture` as described above.
 
 On a fresh database, `loaddata sample_catalog` loads 5 categories, 10 tags, and 20 products from the [sample fixture](catalog/fixtures/sample_catalog.json). The fictional electrical-contractor inventory is inspired by the procurement, inventory, tools, and prefabrication workflows described on [Remarcable's website](https://www.remarcable.com/). It is not an official Remarcable catalog or a source of verified product specifications.
 
@@ -129,3 +135,29 @@ make e2e
 `make setup-e2e` is needed initially and after browser dependency upgrades. Subsequent browser runs only need `make e2e`. The Django integration tests and Behave browser scenarios load the sample fixture into disposable test databases; the local development database is unchanged. `make test` does not run browser tests.
 
 Regression tests also simulate database failures during lazy rendering and validation, check the 503 response and exception logs, and ensure programming errors are not swallowed. Environment tests cover secret generation, file preservation, variable precedence, and production isolation from local files. Development tests read `.env.local` automatically; CI can instead inject `DJANGO_SECRET_KEY` through its secret settings.
+
+## AI attribution
+
+I implemented the core catalog queryset logic and drove the application's design decisions and intended filtering behavior. I used GitHub Copilot to assist with project initialization, template scaffolding, and test cases, as well as supporting changes to models, indexes, tooling, configuration, and error handling. I remain responsible for understanding and validating the final implementation. The table separates my contributions and decisions from Copilot's assistance.
+
+| Area | My proposal or decision | What Copilot implemented and review focus |
+| --- | --- | --- |
+| Project setup | Use Django with a `catalog` app and consolidate project configuration in `config`. | Assisted with initialization, package restructuring, entry points, and configuration checks. |
+| Core query logic | Implement the queryset behavior for description search, category filtering, and matching every selected tag without duplicate results. | Assisted with integration, review, and tests of filtering outcomes. |
+| Models and optimization | Retain `created_at`, the 50-character tag limit, and product indexes; select the desired relationships and performance trade-offs. | Assisted with relationship and index changes and reviewed related-object loading and query behavior. |
+| HTML interface | Use a simple Django-template interface focused on search and filtering rather than visual design. | Assisted with template scaffolding, form integration, and result/error display. |
+| Admin and sample data | Support admin data management and provide fictional electrical-contractor inventory relevant to the domain. | Assisted with admin configuration, fixtures, and matching test examples. Fixture generation is not represented as manual admin data entry. |
+| Automated tests | Prefer real database-backed filtering tests over relying on mocked queryset calls; include Behave browser coverage. | Assisted with integration tests and Behave/Playwright coverage, added failure-path tests, and ran checks. Review focuses on observable results and negative cases, not just passing test counts. |
+| Dependency management and commands | Use Poetry and repeatable Make targets for setup, migrations, fixture import/export, and verification. | Added dependency configuration, lockfile, Make shortcuts, and usage instructions. |
+| Environment and secrets | Read local secrets from an ignored `.env.local`; use injected environment variables in production. | Implemented initialization, environment loading, precedence rules, and isolation tests. Review focuses on no overwrite, no committed secrets, and no development-file loading in production. |
+| Error handling and logging | Keep graceful database-error handling and global error pages without hiding programming errors. | Implemented handlers and logging, then corrected the exception boundary to include lazy query execution and rendering. Added regression tests distinguishing HTTP 503 failures from HTTP 200 empty results. |
+| Documentation and delivery | Keep setup reproducible and changes grouped into focused commits. | Assisted with README updates, change summaries, requirement reviews, and commit preparation. |
+
+### Review practices for AI-assisted changes
+
+- Give the assistant a bounded task and acceptance criteria; inspect existing code before asking for edits.
+- Review generated diffs and understand the queryset behavior and failure paths rather than accepting an explanation or passing test alone as proof.
+- Validate against real database results and browser interactions. Use `make verify` and `make e2e` as separate checks; neither replaces human review.
+- Ask for trade-offs and challenge suggestions. For example, catching errors only while constructing a lazy queryset was insufficient; the corrected boundary includes rendering and has targeted regression tests.
+- Keep credentials out of prompts, tracked files, and generated examples. Review staged changes and repository history before publishing.
+- Keep changes small and attributable; distinguish AI assistance from developer decisions and verify the implementation before accepting it.
