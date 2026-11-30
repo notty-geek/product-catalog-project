@@ -1,79 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Catalog</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product catalog</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 2rem; }
-        form { margin-bottom: 1.5rem; border: 1px solid #ddd; padding: 1rem; border-radius: 8px; }
-        .field { margin-bottom: 0.75rem; }
-        label { display: block; font-weight: bold; margin-bottom: 0.25rem; }
-        .tags { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-        ul { list-style: none; padding-left: 0; }
-        li { border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem; }
-        .meta { color: #555; font-size: 0.95rem; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: #172e2b; background: #fafbf9; font: 1rem/1.5 "Inter", system-ui, sans-serif; }
+        main { max-width: 70rem; margin: auto; padding: 2rem 1rem; }
+        h1, h2, h3, p { margin: 0 0 .5rem; }
+        h1 { margin-bottom: 1.5rem; }
+        .catalog { display: grid; grid-template-columns: minmax(13rem, 16rem) 1fr; gap: 2.5rem; }
+        form { align-self: start; }
+        form > div { margin-bottom: 1rem; }
+        input[type=text], select { display: block; width: 100%; padding: .5rem; font: inherit; }
+        fieldset { border: 0; padding: 0; margin: 0; }
+        legend { padding: 0; margin-bottom: .4rem; }
+        button { padding: .5rem 1rem; background: #22564c; color: white; border: 0; border-radius: .25rem; font: inherit; cursor: pointer; }
+        a { color: #22564c; margin-inline-start: .75rem; }
+        .errorlist { color: #8e2b1b; }
+        .products { list-style: none; padding: 0; margin: 0; }
+        .products > li { border-top: 1px solid #c6d3cb; padding: 1rem 0; }
+        .details { color: #425d55; font-size: .9rem; }
+        @media (max-width: 42rem) { .catalog { grid-template-columns: 1fr; gap: 1.5rem; } }
     </style>
 </head>
 <body>
-    <h1>Product Catalog</h1>
-
-    <form method="get">
-        <div class="field">
-            <label for="q">Search by description</label>
-            <input id="q" type="text" name="q" value="{{ selected_query }}" placeholder="e.g. lightweight, waterproof">
-        </div>
-
-        <div class="field">
-            <label for="category">Filter by category</label>
-            <select id="category" name="category">
-                <option value="">All categories</option>
-                {% for category in categories %}
-                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
-                        {{ category.name }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <div class="field">
-            <label>Filter by tags</label>
-            <div class="tags">
-                {% for tag in tags %}
-                    <label>
-                        <input type="checkbox" name="tags" value="{{ tag.id }}" {% if tag.id|stringformat:"s" in selected_tags %}checked{% endif %}>
-                        {{ tag.name }}
-                    </label>
-                {% endfor %}
-            </div>
-        </div>
-
-        <button type="submit">Apply filters</button>
-    </form>
-
-    <h2>Results ({{ products|length }})</h2>
-
-    {% if products %}
-        <ul>
-            {% for product in products %}
-                <li>
-                    <strong>{{ product.name }}</strong>
-                    <div class="meta">Category: {{ product.category.name }}</div>
-                    <div>{{ product.description }}</div>
-                    <div class="meta">
-                        Tags:
-                        {% for tag in product.tags.all %}
-                            {{ tag.name }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            No tags
-                        {% endfor %}
-                    </div>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>No products found for your current filters.</p>
-    {% endif %}
+<main>
+    <h1>Product catalog</h1>
+    <div class="catalog">
+        <form method="get" action="{% url 'product-list' %}">
+            {{ form.as_div }}
+            <button type="submit">Apply filters</button>
+            <a href="{% url 'product-list' %}">Clear filters</a>
+        </form>
+        <section aria-labelledby="results-heading">
+            <h2 id="results-heading">Products</h2>
+            {% if error_message %}
+                <p>{{ error_message }}</p>
+            {% endif %}
+            {% if form.errors %}
+                <p>Check the highlighted fields and apply your filters again.</p>
+            {% elif products is None %}
+                <p>Filtered results are not available yet. Clear the filters to browse all products.</p>
+            {% else %}
+                <ul class="products">
+                    {% for product in products %}
+                        <li>
+                            <h3>{{ product.name }}</h3>
+                            <p>{{ product.description }}</p>
+                            <p class="details">Category: {{ product.category }}</p>
+                            {% with tags=product.tags.all %}
+                                {% if tags %}<p class="details">Tags: {{ tags|join:", " }}</p>{% endif %}
+                            {% endwith %}
+                        </li>
+                    {% empty %}
+                        <li>No products found.</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+</main>
 </body>
 </html>
-
