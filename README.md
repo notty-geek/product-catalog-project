@@ -93,7 +93,7 @@ All three catalog models support manual creation and editing through Django admi
 
 The setup instructions use a fixture to make the sample dataset reproducible. Loading that fixture is separate from manual admin entry; its inclusion does not establish that the sample records were originally entered through admin. Admin-created records can be exported with `make dump-fixture` as described above.
 
-On a fresh database, `loaddata sample_catalog` loads 5 categories, 10 tags, and 20 products from the [sample fixture](catalog/fixtures/sample_catalog.json). The fictional electrical-contractor inventory is inspired by the procurement, inventory, tools, and prefabrication workflows described on [Remarcable's website](https://www.remarcable.com/). It is not an official Remarcable catalog or a source of verified product specifications.
+On a fresh database, `loaddata sample_catalog` loads 5 categories, 10 tags, and 20 products from the [sample fixture](catalog/fixtures/sample_catalog.json). 
 
 Categories cover Wire and Cable, Conduit and Fittings, Boxes and Enclosures, Wiring Devices, and Tools and Equipment. Tags describe material staging and usage, such as Warehouse Stock, Bulk Pack, Electrical, and Prefab Ready. In admin, open **Products → 4-inch Square Junction Box** to see its Boxes and Enclosures category and Bulk Pack, Prefab Ready, and Electrical tags.
 
@@ -152,12 +152,3 @@ I implemented the core catalog queryset logic and drove the application's design
 | Environment and secrets | Read local secrets from an ignored `.env.local`; use injected environment variables in production. | Implemented initialization, environment loading, precedence rules, and isolation tests. Review focuses on no overwrite, no committed secrets, and no development-file loading in production. |
 | Error handling and logging | Keep graceful database-error handling and global error pages without hiding programming errors. | Implemented handlers and logging, then corrected the exception boundary to include lazy query execution and rendering. Added regression tests distinguishing HTTP 503 failures from HTTP 200 empty results. |
 | Documentation and delivery | Keep setup reproducible and changes grouped into focused commits. | Assisted with README updates, change summaries, requirement reviews, and commit preparation. |
-
-### Review practices for AI-assisted changes
-
-- Give the assistant a bounded task and acceptance criteria; inspect existing code before asking for edits.
-- Review generated diffs and understand the queryset behavior and failure paths rather than accepting an explanation or passing test alone as proof.
-- Validate against real database results and browser interactions. Use `make verify` and `make e2e` as separate checks; neither replaces human review.
-- Ask for trade-offs and challenge suggestions. For example, catching errors only while constructing a lazy queryset was insufficient; the corrected boundary includes rendering and has targeted regression tests.
-- Keep credentials out of prompts, tracked files, and generated examples. Review staged changes and repository history before publishing.
-- Keep changes small and attributable; distinguish AI assistance from developer decisions and verify the implementation before accepting it.
