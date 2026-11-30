@@ -26,7 +26,7 @@ class Tag(models.Model):
 class Product(models.Model):
 	name = models.CharField(max_length=200)
 	description = models.TextField()
-	category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="products")
+	category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
 	tags = models.ManyToManyField(Tag, related_name="products", blank=True)
 	created_at = models.DateTimeField(default=timezone.now, editable=False)
 
