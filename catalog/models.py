@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class Category(models.Model):
@@ -27,7 +28,7 @@ class Product(models.Model):
 	description = models.TextField()
 	category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="products")
 	tags = models.ManyToManyField(Tag, related_name="products", blank=True)
-	created_at = models.DateTimeField(auto_now_add=True)
+	created_at = models.DateTimeField(default=timezone.now, editable=False)
 
 	class Meta:
 		ordering = ["name"]
