@@ -19,6 +19,11 @@ from django.urls import path
 
 from catalog.views import product_list
 
+handler400 = "config.error_handlers.bad_request"
+handler403 = "config.error_handlers.permission_denied"
+handler404 = "config.error_handlers.page_not_found"
+handler500 = "config.error_handlers.server_error"
+
 urlpatterns = [
     path('', product_list, name='product-list'),
     path('admin/', admin.site.urls),

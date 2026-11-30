@@ -36,6 +36,9 @@
         </form>
         <section aria-labelledby="results-heading">
             <h2 id="results-heading">Products</h2>
+            {% if error_message %}
+                <p>{{ error_message }}</p>
+            {% endif %}
             {% if form.errors %}
                 <p>Check the highlighted fields and apply your filters again.</p>
             {% elif products is None %}
