@@ -1,6 +1,23 @@
 # Product Catalog Django Project
 
-This repository contains a freshly initialized Django project.
+This project satisfies the take-home assignment requirements for products, categories, and tags with combined search/filter support.
+
+## Project Structure
+
+- `config/settings.py` and `config/urls.py` contain project settings and root URLs.
+- `catalog/` contains models, admin setup, views, templates, and tests.
+
+## Implemented Features
+
+- Models and relationships:
+  - `Category`
+  - `Tag`
+  - `Product` with `ForeignKey` to category and `ManyToManyField` to tags
+- Admin support for easy data entry with search/filter controls.
+- Product listing page with combined filters:
+  - search by description
+  - filter by category
+  - filter by one or more tags
 
 ## Quick Start
 
@@ -10,16 +27,32 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ in your browser.
+Then open:
 
-## Useful Commands
+- App page: `http://127.0.0.1:8000/`
+- Admin page: `http://127.0.0.1:8000/admin/`
+
+## Data Population (Admin)
+
+Use the Django admin interface to create sample data:
+
+- At least 5 categories
+- At least 10 tags
+- At least 20 products
+
+For each product, assign one category and one or more tags.
+
+## Run Tests
 
 ```bash
+cd /Users/sahil/PycharmProjects/product-catalog-project
 source .venv/bin/activate
+python manage.py test
 python manage.py check
-python manage.py createsuperuser
 ```
+
 
