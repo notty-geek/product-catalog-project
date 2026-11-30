@@ -36,6 +36,15 @@ Then open:
 - App page: `http://127.0.0.1:8000/`
 - Admin page: `http://127.0.0.1:8000/admin/`
 
+## Load Sample Fixture
+
+```bash
+cd /Users/sahil/PycharmProjects/product-catalog-project
+make load-fixture
+```
+
+This loads `catalog/fixtures/sample_catalog.json`.
+
 ## Data Population (Admin)
 
 Use the Django admin interface to create sample data:
@@ -54,5 +63,17 @@ source .venv/bin/activate
 python manage.py test
 python manage.py check
 ```
+
+## Make Targets
+
+```bash
+cd /Users/sahil/PycharmProjects/product-catalog-project
+make migrate
+make runserver
+make test
+make check
+make load-fixture
+```
+
 
 
