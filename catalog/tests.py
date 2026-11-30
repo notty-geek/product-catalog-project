@@ -1,8 +1,12 @@
+from unittest.mock import patch
+
+from django.db import OperationalError, connection
 from django.db.models import ProtectedError
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
 from .models import Category, Product, Tag
+from .views import product_list
 
 
 class CatalogRelationshipTests(TestCase):
@@ -116,3 +120,54 @@ class ProductListTests(TestCase):
                 self.assertIn(field, response.context["form"].errors)
                 self.assertContains(response, response.context["form"].errors[field][0])
                 self.assertNotContains(response, "<h3>4-inch Square Junction Box</h3>", html=True)
+
+
+class ProductListDatabaseErrorTests(TestCase):
+    fixtures = ["sample_catalog"]
+
+    def assert_unavailable(self, response, logs):
+        self.assertContains(response, "Catalog temporarily unavailable", status_code=503)
+        self.assertTemplateUsed(response, "errors/503.html")
+        self.assertNotContains(response, "No products found", status_code=503)
+        self.assertNotContains(response, "internal database details", status_code=503)
+        self.assertNotContains(response, "<form", status_code=503)
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        self.assertEqual(len(logs.records), 1)
+        record = logs.records[0]
+        self.assertEqual(record.levelname, "ERROR")
+        self.assertIsInstance(record.exc_info[1], OperationalError)
+        self.assertEqual(record.path, reverse("product-list"))
+        self.assertEqual(record.method, "GET")
+        self.assertFalse(hasattr(record, "query"))
+
+    def test_lazy_product_and_prefetch_failures_return_503(self):
+        for table in ('"catalog_product"', '"catalog_product_tags"'):
+            for params in ({}, {"description": "junction"}):
+                with self.subTest(table=table, params=params):
+                    def fail_selected_query(execute, sql, params, many, context):
+                        if table in sql:
+                            raise OperationalError("internal database details")
+                        return execute(sql, params, many, context)
+
+                    with self.assertLogs("catalog.views", level="ERROR") as logs:
+                        with connection.execute_wrapper(fail_selected_query):
+                            response = self.client.get(reverse("product-list"), params)
+                    self.assert_unavailable(response, logs)
+
+    def test_outage_during_validation_or_form_rendering_returns_503(self):
+        category = Category.objects.get(name="Boxes and Enclosures")
+        for params in ({}, {"category": category.pk}, {"category": "invalid"}):
+            with self.subTest(params=params):
+                def fail_all_queries(execute, sql, params, many, context):
+                    raise OperationalError("internal database details")
+
+                with self.assertLogs("catalog.views", level="ERROR") as logs:
+                    with connection.execute_wrapper(fail_all_queries):
+                        response = self.client.get(reverse("product-list"), params)
+                self.assert_unavailable(response, logs)
+
+    def test_programming_errors_are_not_caught_as_database_failures(self):
+        request = RequestFactory().get(reverse("product-list"))
+        with patch("catalog.views.filter_products", side_effect=ValueError("query bug")):
+            with self.assertRaisesRegex(ValueError, "query bug"):
+                product_list(request)

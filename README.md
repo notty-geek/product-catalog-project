@@ -48,7 +48,7 @@ Set `DJANGO_ENV` in the deployment environment, not in `.env.local`. Only `devel
 
 Shell `export` is valid for supplying variables but is session-scoped and is not a secret-storage strategy. A restricted environment file outside the repository can work on a self-managed server when loaded by its service manager; it is still plaintext and needs access control and protected backups. Never generate a new production key on each startup: persist it securely and plan rotations separately.
 
-This is not a complete production deployment configuration. Before deploying, configure HTTPS, secure cookies, the application server, static files, and database operations, and run `poetry run python manage.py check --deploy` using production settings. The custom 400/404/500 pages are used with `DEBUG=False`.
+This is not a complete production deployment configuration. Before deploying, configure HTTPS, secure cookies, the application server, static files, and database operations, and run `poetry run python manage.py check --deploy` using production settings. The custom 400/404/500 pages are used with `DEBUG=False`; the catalog's explicit 503 response works in either mode.
 
 ## Dependency management
 
@@ -112,6 +112,12 @@ Open the [product catalog](http://127.0.0.1:8000/) to browse all products. The G
 
 Search trims the text and matches it as one case-insensitive substring of the description. A product must match the selected category and **every** selected tag. Empty fields impose no restriction. Searching for `junction` with the Boxes and Enclosures category and the Prefab Ready and Electrical tags returns only 4-inch Square Junction Box.
 
+### Error handling
+
+Database errors during form validation, queryset evaluation, related-object prefetching, or template rendering return HTTP **503** with a standalone unavailable page and `Cache-Control: no-store`. That page does not render the database-backed search form or execute request context processors, and does not show exception details or an empty-results message. The application logger records the traceback, method, and path without explicitly attaching raw search parameters.
+
+Valid searches with no matches remain HTTP **200** with “No products found.” Invalid filter values display field errors. Unexpected non-database exceptions propagate to Django's global error handling rather than being converted into empty results.
+
 ## Tests
 
 ```sh
@@ -122,4 +128,4 @@ make e2e
 
 `make setup-e2e` is needed initially and after browser dependency upgrades. Subsequent browser runs only need `make e2e`. The Django integration tests and Behave browser scenarios load the sample fixture into disposable test databases; the local development database is unchanged. `make test` does not run browser tests.
 
-Environment tests cover secret generation, file preservation, variable precedence, and production isolation from local files. Development tests read `.env.local` automatically; CI can instead inject `DJANGO_SECRET_KEY` through its secret settings.
+Regression tests also simulate database failures during lazy rendering and validation, check the 503 response and exception logs, and ensure programming errors are not swallowed. Environment tests cover secret generation, file preservation, variable precedence, and production isolation from local files. Development tests read `.env.local` automatically; CI can instead inject `DJANGO_SECRET_KEY` through its secret settings.
