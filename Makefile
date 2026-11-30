@@ -2,7 +2,7 @@ PYTHON ?= .venv/bin/python
 MANAGE := $(PYTHON) manage.py
 FIXTURE := catalog/fixtures/sample_catalog.json
 
-.PHONY: migrate runserver test check load-fixture
+.PHONY: migrate runserver test check load-fixture e2e
 
 migrate:
 	$(MANAGE) migrate
@@ -19,3 +19,5 @@ check:
 load-fixture:
 	$(MANAGE) loaddata $(FIXTURE)
 
+e2e:
+	$(MANAGE) test e2e.runner
